@@ -5,29 +5,39 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>조선 다크 판타지 · 2.5D 마을 1단계</title>
 <style>
-  html, body { margin:0; padding:0; height:100%; overflow:hidden; background:#070d18; }
-  body { font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; }
-  #c { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; outline:none; }
-  #vignette { position:fixed; inset:0; pointer-events:none; background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 42%, rgba(3,6,14,.34) 78%, rgba(2,4,10,.62) 100%); }
-  #hud { position:fixed; left:14px; top:12px; color:#d7e5f8; pointer-events:none; text-shadow:0 1px 3px rgba(0,0,0,.85); }
+  html, body { margin:0; padding:0; width:100%; height:100%; overflow:hidden; background:#070d18; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif; user-select:none; -webkit-user-select:none; -webkit-tap-highlight-color:transparent; touch-action:none; overscroll-behavior:none; }
+  /* 자동 가로모드: 세로 뷰포트에서는 #stageWrap을 90° 회전해 가로 논리 화면(W×H)으로 꽉 채운다 */
+  #stageWrap { position:fixed; left:0; top:0; width:100%; height:100%; overflow:hidden; transform-origin: top left; background:#070d18; touch-action:none; }
+  #c { position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none; outline:none; }
+  #vignette { position:absolute; inset:0; pointer-events:none; background: radial-gradient(ellipse at 50% 46%, rgba(0,0,0,0) 42%, rgba(3,6,14,.34) 78%, rgba(2,4,10,.62) 100%); }
+  #hud { position:absolute; left:14px; top:12px; color:#d7e5f8; pointer-events:none; text-shadow:0 1px 3px rgba(0,0,0,.85); }
   #hud .t { font-size:13px; font-weight:700; letter-spacing:.02em; color:#eaf2ff; }
   #hud .t span { color:#ffb56b; }
   #hud .s { margin-top:3px; font-size:11px; color:#9fb6d4; }
-  #fps { position:fixed; right:12px; top:10px; color:#9fd0ff; font:600 12px/1.2 ui-monospace, Menlo, Consolas, monospace; background:rgba(6,12,24,.62); padding:4px 8px; border-radius:7px; border:1px solid rgba(120,170,230,.28); pointer-events:none; }
-  #hintbtn { position:fixed; right:12px; top:40px; color:#cfe6ff; font-size:11px; font-weight:600; background:rgba(14,26,46,.7); padding:4px 8px; border-radius:7px; border:1px solid rgba(130,190,255,.36); cursor:pointer; z-index:11; }
+  #fps { position:absolute; right:12px; top:10px; color:#9fd0ff; font:600 12px/1.2 ui-monospace, Menlo, Consolas, monospace; background:rgba(6,12,24,.62); padding:4px 8px; border-radius:7px; border:1px solid rgba(120,170,230,.28); pointer-events:none; }
+  #hintbtn { position:absolute; right:12px; top:40px; color:#cfe6ff; font-size:11px; font-weight:600; background:rgba(14,26,46,.7); padding:4px 8px; border-radius:7px; border:1px solid rgba(130,190,255,.36); cursor:pointer; z-index:11; }
   #hintbtn.off { color:#7e90a8; border-color:rgba(110,140,180,.25); }
-  #joy { position:fixed; left:calc(22px + env(safe-area-inset-left,0px)); bottom:calc(22px + env(safe-area-inset-bottom,0px)); width:128px; height:128px; border-radius:50%; background:radial-gradient(circle at 50% 50%, rgba(150,200,255,.12), rgba(8,16,30,.46) 72%); border:1.5px solid rgba(160,205,255,.38); box-shadow:0 0 18px rgba(70,130,220,.22), inset 0 0 18px rgba(90,150,230,.12); touch-action:none; z-index:10; }
+  /* 카메라 줌 칩(－ x ＋): 우측 상단, 가림 힌트 아래 */
+  #zoomctl { position:absolute; right:12px; top:66px; display:flex; align-items:center; gap:2px; padding:2px 4px; border-radius:8px; background:rgba(14,26,46,.7); border:1px solid rgba(130,190,255,.30); color:#cfe6ff; font-size:11px; font-weight:600; z-index:11; touch-action:manipulation; }
+  #zoomctl button { width:28px; height:26px; padding:0; margin:0; border:none; border-radius:6px; background:rgba(90,150,230,.16); color:#e6f2ff; font-size:15px; font-weight:800; line-height:1; cursor:pointer; touch-action:manipulation; }
+  #zoomctl button:active { background:rgba(120,185,255,.42); }
+  #zoomctl #zoomval { min-width:34px; text-align:center; font:600 11px/1 ui-monospace, Menlo, Consolas, monospace; color:#bcd6f5; pointer-events:none; }
+  #joy { position:absolute; left:calc(22px + env(safe-area-inset-left,0px)); bottom:calc(22px + env(safe-area-inset-bottom,0px)); width:128px; height:128px; border-radius:50%; background:radial-gradient(circle at 50% 50%, rgba(150,200,255,.12), rgba(8,16,30,.46) 72%); border:1.5px solid rgba(160,205,255,.38); box-shadow:0 0 18px rgba(70,130,220,.22), inset 0 0 18px rgba(90,150,230,.12); touch-action:none; z-index:10; }
   #joy::after { content:""; position:absolute; inset:14px; border-radius:50%; border:1px dashed rgba(160,205,255,.2); pointer-events:none; }
   #knob { position:absolute; left:50%; top:50%; width:56px; height:56px; margin:-28px 0 0 -28px; border-radius:50%; background:radial-gradient(circle at 36% 32%, rgba(224,242,255,.95), rgba(88,140,210,.82) 62%, rgba(40,78,140,.85)); box-shadow:0 0 14px rgba(130,190,255,.55), 0 3px 8px rgba(0,0,0,.5); pointer-events:none; will-change:transform; }
 </style>
 </head>
 <body>
-<canvas id="c"></canvas>
-<div id="vignette"></div>
-<div id="hud"><div class="t">조선 다크 판타지 <span>· 2.5D 마을 1단계</span></div><div class="s">조이스틱 / WASD·방향키 이동 — 건물·나무 뒤로 숨으면 가려집니다</div></div>
-<div id="fps">-- FPS</div>
-<div id="hintbtn">가림 힌트 ON</div>
-<div id="joy"><div id="knob"></div></div>
+<div id="stageWrap">
+  <canvas id="c"></canvas>
+  <div id="vignette"></div>
+  <div id="hud"><div class="t">조선 다크 판타지 <span>· 2.5D 마을 1단계</span></div><div class="s">조이스틱 / WASD·방향키 이동 — 건물·나무 뒤로 숨으면 가려집니다</div></div>
+  <div id="fps">-- FPS</div>
+  <div id="hintbtn">가림 힌트 ON</div>
+  <div id="zoomctl"><button id="zoomout" type="button" aria-label="카메라 멀리">－</button><span id="zoomval">1.0x</span><button id="zoomin" type="button" aria-label="카메라 가까이">＋</button></div>
+  <div id="joy"><div id="knob"></div></div>
+</div>
 <script>console.warn('Scripts "build/three.js" and "build/three.min.js" are deprecated with r150+, and will be removed with r160. Please use ES Modules or alternatives: threejs.org'),
 /**
  * @license
@@ -962,10 +972,60 @@ var SPR = { idle:{n:4, fps:5.0, tex:null}, run:{n:6, fps:13.5, tex:null} };
 var HERO_H = 2.05, HERO_W = HERO_H*256/420, BASE_OFFSET = HERO_H*(420-404)/420;
 var RUN_SPEED = 4.6, PLAYER_R = 0.42;
 var ready = false;
+/* 자동 가로모드 상태: 세로 뷰포트면 #stageWrap을 90° 회전하고 논리 화면(W×H)도 가로로 맞춘다 */
+var VIEW = { w:0, h:0, W:0, H:0, rotated:false };
+var stageWrap = document.getElementById('stageWrap');
+var dprCap = Math.min(window.devicePixelRatio||1, 2), dprCur = dprCap, perfCheck = 0, perfLow = 0, dprLocked = false, lowFx = false;
 
 var heroGeo = new THREE.PlaneGeometry(HERO_W, HERO_H); heroGeo.translate(0, HERO_H/2, 0);
-var heroMat = new THREE.MeshBasicMaterial({map:null, transparent:true, alphaTest:0.18, side:THREE.DoubleSide, depthWrite:true, toneMapped:true, color:new THREE.Color(1.18,1.22,1.34)});
-var heroMesh = new THREE.Mesh(heroGeo, heroMat); heroMesh.rotation.y = Math.PI/4; heroMesh.visible=false; heroMesh.renderOrder=5; world.add(heroMesh);
+/* 절차적 볼륨 노멀맵: 가로 원통 곡률 + 상단(머리) 구형 돔 → 등불·화로·달빛 방향에 따라 좌우 명암·입체감이 실시간으로 살아남 */
+function drawHeroNormal(){
+  var S=128, c=cnv(S,S), x=c.getContext('2d');
+  var img=x.createImageData(S,S), d=img.data;
+  for(var py=0; py<S; py++){
+    var t=py/(S-1);                       // 0 = 정수리(위), 1 = 발밑(아래)
+    for(var px=0; px<S; px++){
+      var u=px/(S-1);
+      var s=clamp((u-0.5)/0.46, -1, 1);   // 스프라이트 실루엣 폭 기준 -1..1
+      var nx=Math.sin(s*Math.PI*0.5)*0.94;
+      var ny=0;
+      if(t<0.40){ var k=1-t/0.40; ny=0.86*Math.pow(k,1.55)*(1-0.42*Math.abs(s)); }      // 머리 구형 돔
+      else if(t<0.86){ ny=0.10*Math.sin((t-0.40)/0.46*Math.PI); }                          // 몸통 원통
+      else { ny=-0.42*((t-0.86)/0.14); }                                                    // 발밑 안쪽으로 말림
+      var nz2=1-nx*nx-ny*ny; if(nz2<0.05) nz2=0.05; var nz=Math.sqrt(nz2);
+      var len=Math.sqrt(nx*nx+ny*ny+nz*nz);
+      var i=(py*S+px)*4;
+      d[i]  =Math.round((nx/len*0.5+0.5)*255);
+      d[i+1]=Math.round((ny/len*0.5+0.5)*255);
+      d[i+2]=Math.round((nz/len*0.5+0.5)*255);
+      d[i+3]=255;
+    }
+  }
+  x.putImageData(img,0,0); return c;
+}
+var HERO_NORMAL_BASE = new THREE.CanvasTexture(drawHeroNormal());
+HERO_NORMAL_BASE.wrapS=HERO_NORMAL_BASE.wrapT=THREE.ClampToEdgeWrapping;
+HERO_NORMAL_BASE.colorSpace=THREE.NoColorSpace;
+HERO_NORMAL_BASE.minFilter=THREE.LinearFilter; HERO_NORMAL_BASE.magFilter=THREE.LinearFilter; HERO_NORMAL_BASE.generateMipmaps=false;
+var heroMat = new THREE.MeshStandardMaterial({
+  map:null, normalMap:null, emissiveMap:null, normalScale:new THREE.Vector2(1.15, 1.15),
+  color:new THREE.Color(0.68, 0.70, 0.76), emissive:0xffffff, emissiveIntensity:0.11, roughness:0.66, metalness:0.0,
+  transparent:true, alphaTest:0.18, side:THREE.DoubleSide, depthWrite:true
+});
+/* 림라이트: 노멀맵 곡률(N·V) 기반으로 가장자리에 달빛 청회색 하이라이트 (어두운 구석에서도 배경과 분리) */
+heroMat.onBeforeCompile = function(shader){
+  shader.uniforms.uRimColor = { value: new THREE.Color(0.26, 0.44, 0.82) };
+  shader.uniforms.uRimStrength = { value: 0.30 };
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <common>', '#include <common>\nuniform vec3 uRimColor; uniform float uRimStrength;')
+    .replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n{ float rimF = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 2.4); float rimMask = smoothstep(-0.25, 0.22, normal.y); totalEmissiveRadiance += uRimColor * rimF * rimMask * uRimStrength; }');
+};
+var heroMesh = new THREE.Mesh(heroGeo, heroMat); heroMesh.rotation.y = Math.PI/4; heroMesh.visible=false; heroMesh.renderOrder=5; heroMesh.castShadow=true; heroMesh.receiveShadow=false; world.add(heroMesh);
+/* 실제 3D 실루엣 그림자: 알파테스트 스프라이트 마스크로 달빛(방향광)·화로(점광) 그림자를 땅·계단에 투영 */
+var heroDepthMat = new THREE.MeshDepthMaterial({ depthPacking: THREE.RGBADepthPacking, map:null, alphaTest:0.25, side:THREE.DoubleSide });
+heroMesh.customDepthMaterial = heroDepthMat;
+var heroDistanceMat = new THREE.MeshDistanceMaterial({ map:null, alphaTest:0.25 });
+heroMesh.customDistanceMaterial = heroDistanceMat;
 var silMat = new THREE.ShaderMaterial({
   uniforms:{ map:{value:null}, uUv:{value:new THREE.Matrix3()}, uColor:{value:new THREE.Color(0.52,0.84,1.0)}, uOpacity:{value:0.55} },
   vertexShader:"varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }",
@@ -974,13 +1034,15 @@ var silMat = new THREE.ShaderMaterial({
 });
 var silMesh = new THREE.Mesh(heroGeo, silMat); silMesh.rotation.y = Math.PI/4; silMesh.renderOrder = 40; silMesh.visible=false; world.add(silMesh);
 
-var blobGeo = new THREE.PlaneGeometry(1.55, 1.12); blobGeo.rotateX(-Math.PI/2);
-var blobMat = new THREE.MeshBasicMaterial({map:TEX.blob, transparent:true, opacity:0.68, depthWrite:false, color:0x000000, toneMapped:false, fog:false});
+/* 발밑 블롭은 실제 그림자를 보조하는 약한 접지 앰비언트 오클루전으로 축소 */
+var blobGeo = new THREE.PlaneGeometry(1.22, 0.86); blobGeo.rotateX(-Math.PI/2);
+var blobMat = new THREE.MeshBasicMaterial({map:TEX.blob, transparent:true, opacity:0.34, depthWrite:false, color:0x000000, toneMapped:false, fog:false});
 var blobMesh = new THREE.Mesh(blobGeo, blobMat); blobMesh.renderOrder=2; world.add(blobMesh);
 
-var heroLight = new THREE.PointLight(0xffa45c, 4.5, 5.0, 1.8); world.add(heroLight);
+/* 캐릭터 곁의 작은 호롱불 느낌 웜 라이트 (조명 반응이 과하지 않게 조정) */
+var heroLight = new THREE.PointLight(0xffbc80, 1.0, 4.2, 1.9); world.add(heroLight);
 
-var player = { x:0, z:2.3, y:0, flip:false, anim:'idle', animT:0, frame:0, speed:0, moving:false, occluded:false };
+var player = { x:0, z:2.3, y:0, flip:false, anim:'idle', animT:0, frame:0, speed:0, moving:false, occluded:false, dirX:0, dirZ:0, sq:0, lean:0 };
 var hintOn = true;
 var hintBtn = document.getElementById('hintbtn');
 function refreshHintBtn(){ if(!hintBtn) return; hintBtn.textContent='가림 힌트 '+(hintOn?'ON':'OFF'); hintBtn.classList.toggle('off', !hintOn); }
@@ -1005,12 +1067,31 @@ function makeFrameTex(tex, n, i, flip){
   return t;
 }
 var FRAMES = {};
+/* 프레임별 노멀맵 클론(맵과 동일한 repeat/offset·좌우 반전 적용) */
+var NFRAMES = {};
+function makeFrameNormal(n, i, flip){
+  var t=HERO_NORMAL_BASE.clone(); t.needsUpdate=true;
+  if(!flip){ t.repeat.set(1/n, 1); t.offset.set(i/n, 0); }
+  else { t.repeat.set(-1/n, 1); t.offset.set((i+1)/n, 0); }
+  t.updateMatrix(); return t;
+}
+function applyHeroFrame(anim, f, flip){
+  var fr=FRAMES[anim], nr=NFRAMES[anim]; if(!fr||!nr) return;
+  var tex=flip?fr.l[f]:fr.r[f], nrm=flip?nr.l[f]:nr.r[f];
+  heroMat.map=tex; heroMat.normalMap=nrm; heroMat.emissiveMap=tex;
+  heroDepthMat.map=tex; heroDistanceMat.map=tex;
+  silMat.uniforms.map.value=tex; silMat.uniforms.uUv.value.copy(tex.matrix);
+}
 Promise.all([loadTex(IDLE_URL), loadTex(RUN_URL)]).then(function(arr){
   SPR.idle.tex=arr[0]; SPR.run.tex=arr[1];
   FRAMES.idle={r:[],l:[]}; FRAMES.run={r:[],l:[]};
-  for(var i=0;i<SPR.idle.n;i++){ FRAMES.idle.r.push(makeFrameTex(arr[0],SPR.idle.n,i,false)); FRAMES.idle.l.push(makeFrameTex(arr[0],SPR.idle.n,i,true)); }
-  for(var j=0;j<SPR.run.n;j++){ FRAMES.run.r.push(makeFrameTex(arr[1],SPR.run.n,j,false)); FRAMES.run.l.push(makeFrameTex(arr[1],SPR.run.n,j,true)); }
-  heroMat.map=FRAMES.idle.r[0]; heroMat.needsUpdate=true; silMat.uniforms.map.value=FRAMES.idle.r[0]; silMat.uniforms.uUv.value.copy(FRAMES.idle.r[0].matrix);
+  NFRAMES.idle={r:[],l:[]}; NFRAMES.run={r:[],l:[]};
+  for(var i=0;i<SPR.idle.n;i++){ FRAMES.idle.r.push(makeFrameTex(arr[0],SPR.idle.n,i,false)); FRAMES.idle.l.push(makeFrameTex(arr[0],SPR.idle.n,i,true)); NFRAMES.idle.r.push(makeFrameNormal(SPR.idle.n,i,false)); NFRAMES.idle.l.push(makeFrameNormal(SPR.idle.n,i,true)); }
+  for(var j=0;j<SPR.run.n;j++){ FRAMES.run.r.push(makeFrameTex(arr[1],SPR.run.n,j,false)); FRAMES.run.l.push(makeFrameTex(arr[1],SPR.run.n,j,true)); NFRAMES.run.r.push(makeFrameNormal(SPR.run.n,j,false)); NFRAMES.run.l.push(makeFrameNormal(SPR.run.n,j,true)); }
+  heroMat.map=FRAMES.idle.r[0]; heroMat.normalMap=NFRAMES.idle.r[0]; heroMat.emissiveMap=FRAMES.idle.r[0]; heroMat.needsUpdate=true;
+  heroDepthMat.map=FRAMES.idle.r[0]; heroDepthMat.needsUpdate=true;
+  heroDistanceMat.map=FRAMES.idle.r[0]; heroDistanceMat.needsUpdate=true;
+  silMat.uniforms.map.value=FRAMES.idle.r[0]; silMat.uniforms.uUv.value.copy(FRAMES.idle.r[0].matrix);
   heroMesh.visible=true; ready=true;
 }).catch(function(err){ console.error('sprite load failed', err); });
 
@@ -1025,7 +1106,11 @@ var joyState = {active:false, id:null, x:0, y:0};
 var JOY_R = 44;
 function joySet(ev){
   var r=joy.getBoundingClientRect(); var cx=r.left+r.width/2, cy=r.top+r.height/2;
-  var dx=ev.clientX-cx, dy=ev.clientY-cy; var len=Math.hypot(dx,dy);
+  var sx=ev.clientX-cx, sy=ev.clientY-cy;
+  /* 세로 자동 가로모드(90° 회전)면 터치 좌표를 논리 가로 화면 좌표계로 역변환: 세로 기준 아래로 드래그 → 가로 기준 오른쪽 */
+  var dx = VIEW.rotated ? sy : sx;
+  var dy = VIEW.rotated ? -sx : sy;
+  var len=Math.hypot(dx,dy);
   if(len>JOY_R){ dx*=JOY_R/len; dy*=JOY_R/len; }
   joyState.x=dx/JOY_R; joyState.y=dy/JOY_R;
   knob.style.transform='translate('+dx+'px,'+dy+'px)';
@@ -1093,6 +1178,7 @@ function updatePlayer(dt, t){
   player.speed = damp(player.speed, moving ? RUN_SPEED*il : 0, moving?16:20, dt);
   if(moving){
     var nl=Math.hypot(wx,wz)||1; wx/=nl; wz/=nl;
+    player.dirX=wx; player.dirZ=wz;
     var step=player.speed*dt;
     if(step>0){
       var curH=groundY(player.x, player.z);
@@ -1116,46 +1202,95 @@ function updatePlayer(dt, t){
   player.animT += dt*rate;
   if(player.animT>=1) player.animT -= Math.floor(player.animT);
   var f=Math.floor(player.animT*spec.n)%spec.n;
-  if(f!==player.frame || heroMat.map===null){
-    player.frame=f;
-    var fr=FRAMES[player.anim];
-    if(fr){ var tex=player.flip?fr.l[f]:fr.r[f]; heroMat.map=tex; silMat.uniforms.map.value=tex; silMat.uniforms.uUv.value.copy(tex.matrix); }
-  }
+  if(f!==player.frame || heroMat.map===null){ player.frame=f; applyHeroFrame(player.anim, f, player.flip); }
   // 화면 밖으로 나간 경우 도착지점 바뀜 → 프레임 갱신 보정
-  if(FRAMES[player.anim] && heroMat.map !== (player.flip?FRAMES[player.anim].l[f]:FRAMES[player.anim].r[f])){
-    var tex2=player.flip?FRAMES[player.anim].l[f]:FRAMES[player.anim].r[f]; heroMat.map=tex2; silMat.uniforms.map.value=tex2; silMat.uniforms.uUv.value.copy(tex2.matrix);
-  }
+  if(FRAMES[player.anim] && heroMat.map !== (player.flip?FRAMES[player.anim].l[f]:FRAMES[player.anim].r[f])){ applyHeroFrame(player.anim, f, player.flip); }
 
-  var bobY = player.moving ? Math.abs(Math.sin(t*13.5))*0.03 : 0;
+  // 달리기 바운스·스쿼시 + 이동 방향 약한 기울기(화면 좌우 기준)
+  var spN = clamp(player.speed/RUN_SPEED, 0, 1.15);
+  var ph = t*13.5;
+  var bobY = player.moving ? (Math.abs(Math.sin(ph))*0.055*spN + 0.008) : 0;
+  var sqT = player.moving ? (0.055*spN*Math.cos(ph*2) - 0.02*spN) : 0;
+  player.sq = damp(player.sq, sqT, 14, dt);
+  var leanT = 0;
+  if(player.moving && player.speed>0.6){ leanT = -(player.dirX*0.70710678 - player.dirZ*0.70710678)*0.085*spN; }
+  player.lean = damp(player.lean, leanT, 9, dt);
   heroMesh.position.set(player.x, player.y - BASE_OFFSET + bobY, player.z);
+  heroMesh.rotation.z = player.lean;
+  heroMesh.scale.set(1 - player.sq*0.55, 1 + player.sq*1.5, 1);
   silMesh.position.copy(heroMesh.position);
+  silMesh.rotation.z = player.lean;
+  silMesh.scale.copy(heroMesh.scale);
   blobMesh.position.set(player.x, h+0.055, player.z);
   var bs=clamp(1-(player.y-h)*0.5, 0.65, 1.05); blobMesh.scale.setScalar(bs);
-  heroLight.position.set(player.x+0.35, player.y+1.55, player.z+0.45);
+  heroLight.position.set(player.x+0.30, player.y+1.45, player.z+0.42);
+  heroLight.intensity = 1.0 + (player.moving ? 0.12*Math.sin(t*9.0) : 0.04*Math.sin(t*3.1));
 }
 
 /* ---------------- 카메라 (아이소메트릭 쿼터뷰 · Lerp 추적) ---------------- */
 var camTarget = new THREE.Vector3(0, 1.05, 2.3);
 var CAM_RIGHT = new THREE.Vector3(0.70710678, 0, -0.70710678);
 var CAM_UP = new THREE.Vector3(-0.70710678, 0, -0.70710678);
+/* ---------------- 카메라 줌: ＋/－ 버튼 · 두 손가락 핀치 · 마우스 휠 ---------------- */
+var ZOOM_MIN=0.55, ZOOM_MAX=1.65, ZOOM_STEP=0.15, ZOOM_DEF=1.0;
+var zoomTarget=ZOOM_DEF, zoomCur=ZOOM_DEF, baseCamDist=15, baseHspan=23;
+var zoomValEl=document.getElementById('zoomval'), btnZoomIn=document.getElementById('zoomin'), btnZoomOut=document.getElementById('zoomout');
+function refreshZoomUI(){ if(zoomValEl) zoomValEl.textContent=zoomTarget.toFixed(2).replace(/0$/,'').replace(/\.$/,'.0')+'x'; }
+function setZoom(z){ zoomTarget=clamp(Math.round(z*100)/100, ZOOM_MIN, ZOOM_MAX); refreshZoomUI(); }
+function zoomBy(d){ setZoom(zoomTarget + d); }
+if(btnZoomIn){ btnZoomIn.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); zoomBy(ZOOM_STEP); }); }
+if(btnZoomOut){ btnZoomOut.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); zoomBy(-ZOOM_STEP); }); }
+refreshZoomUI();
+window.addEventListener('wheel', function(e){ e.preventDefault(); setZoom(zoomTarget * Math.exp(-e.deltaY*0.0014)); }, {passive:false});
+/* 두 손가락 핀치 줌: 조이스틱·버튼 위 터치는 제외, 화면(캔버스)에 닿은 터치가 2개 이상일 때만 동작 */
+var pinchPtrs = {}, pinchStartDist = 0, pinchStartZoom = ZOOM_DEF;
+function pinchKeys(){ return Object.keys(pinchPtrs); }
+function pinchDist(){ var k=pinchKeys(); if(k.length<2) return 0; var a=pinchPtrs[k[0]], b=pinchPtrs[k[1]]; return Math.hypot(a.x-b.x, a.y-b.y); }
+function isUiTarget(t){ return !!(t && t.closest && t.closest('#joy, #zoomctl, #hintbtn')); }
+stageWrap.addEventListener('pointerdown', function(e){
+  if(e.pointerType!=='touch' || isUiTarget(e.target)) return;
+  pinchPtrs[e.pointerId]={x:e.clientX, y:e.clientY};
+  if(pinchKeys().length>=2){ pinchStartDist=pinchDist(); pinchStartZoom=zoomTarget; }
+}, {passive:true});
+stageWrap.addEventListener('pointermove', function(e){
+  if(!pinchPtrs[e.pointerId]) return;
+  pinchPtrs[e.pointerId].x=e.clientX; pinchPtrs[e.pointerId].y=e.clientY;
+  if(pinchKeys().length>=2 && pinchStartDist>4){ e.preventDefault(); if(isFinite(pinchDist())) setZoom(pinchStartZoom * pinchDist()/pinchStartDist); }
+}, {passive:false});
+function pinchEnd(e){ if(pinchPtrs[e.pointerId]){ delete pinchPtrs[e.pointerId]; } if(pinchKeys().length<2) pinchStartDist=0; }
+window.addEventListener('pointerup', pinchEnd);
+window.addEventListener('pointercancel', pinchEnd);
+
 function resize(){
-  var w=window.innerWidth, h=window.innerHeight, aspect=w/h;
+  var vw=Math.max(1, window.innerWidth), vh=Math.max(1, window.innerHeight);
+  var rotated = vh > vw;                       // 세로 뷰포트 → 자동 90° 회전 가로모드
+  var W = rotated ? vh : vw, H = rotated ? vw : vh;
+  VIEW.w=vw; VIEW.h=vh; VIEW.W=W; VIEW.H=H; VIEW.rotated=rotated;
+  if(stageWrap){
+    stageWrap.style.width=W+'px'; stageWrap.style.height=H+'px';
+    stageWrap.style.transform = rotated ? ('translate('+vw+'px, 0px) rotate(90deg)') : 'none';
+  }
+  var aspect=W/H;
   renderer.setPixelRatio(dprCur);
-  renderer.setSize(w, h, false);
+  renderer.setSize(W, H, false);
   camera.aspect=aspect;
   var hspan = aspect>=1.25 ? (aspect>2.2 ? 24.5 : 23) : 15.5;
   var vspan = hspan/aspect;
   var dist = vspan/(2*Math.tan(camera.fov*Math.PI/360));
-  camOffset.copy(CAM_DIR).multiplyScalar(dist);
+  baseHspan=hspan; baseCamDist=dist;
+  camOffset.copy(CAM_DIR).multiplyScalar(dist/zoomCur);
   camera.updateProjectionMatrix();
 }
 window.addEventListener('resize', resize);
+window.addEventListener('orientationchange', function(){ setTimeout(resize, 60); });
 resize();
 
 function updateCamera(dt){
   camTarget.x = damp(camTarget.x, player.x, 5.5, dt);
   camTarget.y = damp(camTarget.y, player.y+1.05, 4.0, dt);
   camTarget.z = damp(camTarget.z, player.z, 5.5, dt);
+  zoomCur = damp(zoomCur, zoomTarget, 7.0, dt);          // 줌은 부드럽게 Lerp 전환
+  camOffset.copy(CAM_DIR).multiplyScalar(baseCamDist/zoomCur);
   camera.position.set(camTarget.x+camOffset.x, camTarget.y+camOffset.y, camTarget.z+camOffset.z);
   camera.lookAt(camTarget);
   moon.position.set(player.x+MOON_OFFSET.x, MOON_OFFSET.y+player.y, player.z+MOON_OFFSET.z);
@@ -1177,7 +1312,6 @@ function checkOcclusion(){
 
 /* ---------------- 메인 루프 ---------------- */
 var lastT=0, fpsAcc=0, fpsFrames=0, fpsShow=60, fpsEl=document.getElementById('fps'), lastNow=0;
-var dprCap = Math.min(window.devicePixelRatio||1, 2), dprCur = dprCap, perfCheck = 0, perfLow = 0, dprLocked = false, lowFx = false;
 /* 보조 조명: 성능이 아주 낮은 기기에서만 줄이는 조명들 */
 var secondaryLights = [];
 (function(){ var brazierLight = null; world.traverse(function(o){ if(o.isPointLight){ if(o.castShadow) brazierLight = o; } }); world.traverse(function(o){ if(o.isPointLight && o!==brazierLight && o!==heroLight) secondaryLights.push(o); }); })();
@@ -1195,7 +1329,7 @@ function frame(now){
       perfLow++;
       if(perfLow>=2){
         perfLow=0;
-        if(dprCur>1.0){ dprCur=Math.max(1.0, dprCur-0.25); renderer.setPixelRatio(dprCur); renderer.setSize(window.innerWidth, window.innerHeight, false); }
+        if(dprCur>1.0){ dprCur=Math.max(1.0, dprCur-0.25); renderer.setPixelRatio(dprCur); renderer.setSize(VIEW.W, VIEW.H, false); }
         else if(!lowFx){ lowFx=true; for(var li=0; li<secondaryLights.length; li++) secondaryLights[li].intensity=0; }
       }
     } else perfLow=0;
@@ -1218,7 +1352,10 @@ window.__stage1 = {
     return { ready:ready, x:+player.x.toFixed(3), z:+player.z.toFixed(3), y:+player.y.toFixed(3), anim:player.anim, frame:player.frame, flip:player.flip, occluded:player.occluded,
       fps:+fpsShow.toFixed(1), cam:{x:+camera.position.x.toFixed(2), y:+camera.position.y.toFixed(2), z:+camera.position.z.toFixed(2)},
       camTarget:{x:+camTarget.x.toFixed(2), y:+camTarget.y.toFixed(2), z:+camTarget.z.toFixed(2)},
-      colliders:colliders.length, occluders:occluders.length, triangles:renderer.info.render.triangles, calls:renderer.info.render.calls };
+      colliders:colliders.length, occluders:occluders.length, triangles:renderer.info.render.triangles, calls:renderer.info.render.calls,
+      viewRotated:VIEW.rotated, viewW:VIEW.W, viewH:VIEW.H, aspect:+camera.aspect.toFixed(3),
+      zoom:+zoomCur.toFixed(3), zoomTarget:+zoomTarget.toFixed(3), camDist:+camOffset.length().toFixed(2), hspan:+(baseHspan/zoomCur).toFixed(2), baseCamDist:+baseCamDist.toFixed(2),
+      hero:{ mat:heroMat.type, normalMap:!!heroMat.normalMap, normalScale:+heroMat.normalScale.x.toFixed(2), rough:heroMat.roughness, emis:heroMat.emissiveIntensity, castShadow:heroMesh.castShadow, depthMat:heroDepthMat.type, depthMap:!!heroDepthMat.map, distMap:!!heroDistanceMat.map, scaleY:+heroMesh.scale.y.toFixed(3), rotZ:+heroMesh.rotation.z.toFixed(3) } };
   },
   teleport: function(x,z){ player.x=x; player.z=z; player.y=groundY(x,z); camTarget.set(x, player.y+1.05, z); checkOcclusion(); },
   setJoy: function(x,y){ joyState.active=true; joyState.x=x; joyState.y=y; knob.style.transform='translate('+(x*JOY_R)+'px,'+(y*JOY_R)+'px)'; },
@@ -1226,8 +1363,10 @@ window.__stage1 = {
   clearJoy: function(){ joyState.active=false; joyState.x=0; joyState.y=0; knob.style.transform='translate(0px,0px)'; },
   joyRect: function(){ var r=joy.getBoundingClientRect(); return {x:r.left, y:r.top, w:r.width, h:r.height}; },
   groundY: groundY, renderer: renderer, scene: scene, camera: camera,
-  setDPR: function(v){ dprLocked=true; dprCur=v; dprCap=v; renderer.setPixelRatio(v); renderer.setSize(window.innerWidth, window.innerHeight, false); },
+  heroMesh: heroMesh, heroMat: heroMat, heroDepthMat: heroDepthMat, heroDistanceMat: heroDistanceMat, heroLight: heroLight, silMesh: silMesh, blobMesh: blobMesh, stageWrap: stageWrap, VIEW: VIEW, THREE: THREE,
+  setDPR: function(v){ dprLocked=true; dprCur=v; dprCap=v; renderer.setPixelRatio(v); renderer.setSize(VIEW.W, VIEW.H, false); },
   setHint: function(on){ hintOn=!!on; },
+  setZoom: function(z){ setZoom(z); }, zoomBy: zoomBy, getZoom: function(){ return { zoom:+zoomCur.toFixed(3), target:+zoomTarget.toFixed(3), dist:+camOffset.length().toFixed(2), hspan:+(baseHspan/zoomCur).toFixed(2), baseCamDist:+baseCamDist.toFixed(2), zoomVal: zoomValEl?zoomValEl.textContent:'' }; },
   inputDebug: function(){ return { keys: keys, joy: {active:joyState.active, x:+joyState.x.toFixed(2), y:+joyState.y.toFixed(2), id:joyState.id} }; }
 };
 
