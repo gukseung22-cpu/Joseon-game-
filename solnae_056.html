@@ -1483,7 +1483,7 @@ const FX_MONO_W=392,FX_MONO_H=224;
 function fxImpactFrame(){if(!fxOn.impactFrame)return;const n=fxMono.length;if(n&&clock-fxMono[n-1].t0<.05)return;fxMono.push({t0:clock});if(fxMono.length>3)fxMono.shift();if(window.__fxFreezeOnMono){window.__fxFreezeOnMono=false;window.__fxFreezeClock=clock;window.__freezeSim=true}}
 function fxActiveMono(){
  if(window.__fxHoldMono)return .004;
- for(let i=fxMono.length-1;i>=0;i--){const f=fxMono[i],age=clock-f.t0;if(age>=0&&age<.042)return age}
+ for(let i=fxMono.length-1;i>=0;i--){const f=fxMono[i],age=clock-f.t0;if(age>=0&&age<.036)return age}
  return -1;
 }
 function fxDrawMono(){
