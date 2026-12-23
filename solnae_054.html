@@ -1836,6 +1836,6 @@ function jcState(){
 }
 window.__s054=()=>{const b=window.__s053();b.jc=jcState();return b};
 
-const img=assets.map(src=>{let a=new Image();a.src=src;return a});Promise.all(img.map(a=>a.decode())).then(()=>{initLife();note('오른쪽 길 안내를 누르면 걸어갑니다 · 대시 Shift·K·L · 물 U·Q · 화염구 E · 낙뢰 R · 청룡 T · 조총 F / 버튼');requestAnimationFrame(frame)}).catch(e=>{document.body.innerText="그림을 불러오지 못했습니다. 크롬 또는 엣지로 열어 주세요.";document.body.style.color="white"});
+const img=assets.map(src=>{let a=new Image();a.src=src;return a});Promise.all(img.map(a=>a.decode())).then(()=>{initLife();note('오른쪽 길 안내로 이동 · Shift 대시 · U 물 · E 화염구 · R 낙뢰 · T 청룡 · F 조총 / 버튼');requestAnimationFrame(frame)}).catch(e=>{document.body.innerText="그림을 불러오지 못했습니다. 크롬 또는 엣지로 열어 주세요.";document.body.style.color="white"});
 
 </script></html>
